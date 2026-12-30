@@ -1,0 +1,46 @@
+// A copy of examples/programs/escrow.crust with the rules that rugty found missing.
+// The instructions are unchanged. Only the lines marked "added" are new.
+program escrow;
+
+account Deal {
+    buyer: key,
+    seller: key,
+    amount: u64,
+
+    // The deal always holds at least what it promises to pay.
+    always available >= amount;
+    always buyer == old(buyer) && seller == old(seller);
+}
+
+instruction open(deal: new Deal, buyer: mut signer, seller: key, amount: u64) {
+    require amount > 0;
+    deal.buyer = buyer;
+    deal.seller = seller;
+    deal.amount = amount;
+    send amount from buyer to deal;
+    // The account must also have been given its own deposit, or this fails.
+    require deal.available >= amount;
+    ensure buyer.lamports == old(buyer.lamports) - amount;
+    ensure amount > 0;                       // added
+}
+
+// The buyer is happy: the seller gets the money and the buyer gets the deposit for the account back.
+instruction release(deal: mut Deal, buyer: mut signer, seller: mut wallet) {
+    require buyer == deal.buyer;
+    require seller == deal.seller;
+    send deal.amount from deal to seller;
+    ensure seller.lamports == old(seller.lamports) + old(deal.amount);
+    close deal to buyer;
+    ensure buyer == old(deal.buyer);         // added
+    ensure seller == old(deal.seller);       // added
+}
+
+// The seller backs out: everything goes back to the buyer.
+instruction refund(deal: mut Deal, seller: signer, buyer: mut wallet) {
+    require seller == deal.seller;
+    require buyer == deal.buyer;
+    close deal to buyer;
+    ensure buyer.lamports >= old(buyer.lamports) + old(deal.amount);
+    ensure seller == old(deal.seller);       // added
+    ensure buyer == old(deal.buyer);         // added
+}
