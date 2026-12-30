@@ -76,5 +76,9 @@ The [full guide](tools/rugty/README.md) has every option, waivers, the JSON rece
 Proposed to Crust in [#1182](https://github.com/Solizardking/Crust/issues/1182). It is not part of Crust. Similar tools exist for other languages,
 such as Certora's [Gambit](https://docs.certora.com/en/latest/docs/gambit/index.html) for Solidity.
 
-Written with AI assistance (Claude Code). [`escrow_covered.crust`](tools/rugty/demo/escrow_covered.crust) is adapted from
-Crust's [`escrow.crust`](https://github.com/Solizardking/Crust/blob/d89e4f2/examples/programs/escrow.crust), which is under Apache 2.0.
+Written with AI assistance (Claude Code).
+
+## License
+
+[Apache 2.0](LICENSE), the same license as Crust's open source part. [`escrow_covered.crust`](tools/rugty/demo/escrow_covered.crust) is a
+changed copy of one of Crust's examples. [NOTICE](NOTICE) has the details.
